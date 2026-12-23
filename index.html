@@ -517,8 +517,9 @@
       <button type="button" class="botao botao-primario botao-copiar" data-copiar-pix autofocus>
         <svg class="icone-copiar" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg>
         <svg class="icone-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
-        <span class="botao-texto">Copiar chave Pix</span>
+        <span class="botao-texto">Copiar Pix</span>
       </button>
+      <p class="dica">O botão copia o Pix Copia e Cola; o valor já vai preenchido.</p>
     </div>
     <p class="modal-status" id="statusModal" role="status" aria-live="polite"></p>
     <p class="observacao">Após o pagamento, o material completo será liberado.</p>
@@ -542,7 +543,9 @@
     pastaPaginas: "preview",
     chavePix: "a5f55a04-f519-44d8-b534-3c122d942c7c",
     tipoChavePix: "Chave Aleatória",
-    valor: "" // Opcional. Ex.: "R$ 19,90". Deixe vazio para não exibir.
+    nomeRecebedor: "MARCOS CESAR V. DE MELLO", // nome completo: Marcos Cesar Vasconcelos de Mello (limite de 25 caracteres no Pix)
+    cidadeRecebedor: "SALVADOR",
+    valor: 9.9 // em reais. Ex.: 9.9, 19.9, 29.9
   };
   // ======================================================
 
@@ -576,6 +579,80 @@
       '"': "&quot;",
       "'": "&#039;"
     }[caractere]));
+  }
+
+  const formatadorReais = new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+  });
+
+  function lerValorReais(valor) {
+    if (typeof valor === "number") return Number.isFinite(valor) ? valor : 0;
+    let texto = String(valor || "").replace(/[^\d,.-]/g, "");
+    if (texto.includes(",")) texto = texto.replace(/\./g, "").replace(",", ".");
+    const numero = Number(texto);
+    return Number.isFinite(numero) ? numero : 0;
+  }
+
+  function formatarReais(valor) {
+    return formatadorReais.format(valor).replace(/\u00a0/g, " ");
+  }
+
+  function normalizarTextoPix(texto, limite) {
+    return String(texto || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toUpperCase()
+      .slice(0, limite);
+  }
+
+  function campoPix(id, valor) {
+    return id + String(valor.length).padStart(2, "0") + valor;
+  }
+
+  function crc16Pix(texto) {
+    let crc = 0xffff;
+    for (let i = 0; i < texto.length; i++) {
+      crc ^= texto.charCodeAt(i) << 8;
+      for (let bit = 0; bit < 8; bit++) {
+        crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+        crc &= 0xffff;
+      }
+    }
+    return crc.toString(16).toUpperCase().padStart(4, "0");
+  }
+
+  function montarPixCopiaECola() {
+    const chave = String(CONFIG.chavePix || "").trim();
+    const nome = normalizarTextoPix(CONFIG.nomeRecebedor, 25);
+    const cidade = normalizarTextoPix(CONFIG.cidadeRecebedor, 15);
+    const valor = lerValorReais(CONFIG.valor);
+    if (!chave || !nome || !cidade) return "";
+
+    const conta = campoPix("00", "BR.GOV.BCB.PIX") + campoPix("01", chave);
+    let payload =
+      campoPix("00", "01") +
+      campoPix("26", conta) +
+      campoPix("52", "0000") +
+      campoPix("53", "986");
+
+    if (valor > 0) payload += campoPix("54", valor.toFixed(2));
+
+    payload +=
+      campoPix("58", "BR") +
+      campoPix("59", nome) +
+      campoPix("60", cidade) +
+      campoPix("62", campoPix("05", "***")) +
+      "6304";
+
+    return payload + crc16Pix(payload);
+  }
+
+  function rotuloBotaoPix() {
+    const valor = lerValorReais(CONFIG.valor);
+    return valor > 0 ? `Copiar Pix (${formatarReais(valor)})` : "Copiar Pix";
   }
 
   function pastaSegura() {
@@ -634,10 +711,10 @@
                 <button type="button" class="botao botao-primario botao-copiar" data-copiar-pix>
                   ${ICONES.copiar}
                   ${ICONES.ok}
-                  <span class="botao-texto">Copiar chave Pix</span>
+                  <span class="botao-texto">Copiar Pix</span>
                 </button>
               </div>
-              <p class="dica">Use esta chave no app do seu banco.</p>
+              <p class="dica">O botão copia o Pix Copia e Cola; o valor já vai preenchido.</p>
             </div>
           </div>
         `;
@@ -679,14 +756,20 @@
       elemento.textContent = `(${CONFIG.tipoChavePix})`;
     });
 
-    if (String(CONFIG.valor || "").trim()) {
+    const valor = lerValorReais(CONFIG.valor);
+    if (valor > 0) {
       document.querySelectorAll("[data-valor]").forEach((elemento) => {
         elemento.hidden = false;
       });
       document.querySelectorAll("[data-valor-texto]").forEach((elemento) => {
-        elemento.textContent = CONFIG.valor;
+        elemento.textContent = formatarReais(valor);
       });
     }
+
+    const rotulo = rotuloBotaoPix();
+    document.querySelectorAll("[data-copiar-pix] .botao-texto").forEach((elemento) => {
+      elemento.textContent = rotulo;
+    });
   }
 
   function larguraBase() {
@@ -822,33 +905,50 @@
   function restaurarBotaoCopia(botao) {
     const texto = botao.querySelector(".botao-texto");
     botao.classList.remove("copiado");
-    if (texto) texto.textContent = "Copiar chave Pix";
+    if (texto) texto.textContent = rotuloBotaoPix();
   }
 
   async function copiarPix(botao) {
-    const copiou = await copiarTexto(String(CONFIG.chavePix));
+    const codigo = montarPixCopiaECola();
+    const valor = lerValorReais(CONFIG.valor);
+    const valorTexto = valor > 0 ? formatarReais(valor) : "";
 
-    if (!copiou) {
+    if (!codigo) {
       if (modal.open) {
-        statusModal.textContent = "Não foi possível copiar automaticamente. Selecione a chave acima e copie manualmente.";
+        statusModal.textContent = "Não foi possível montar o Pix. Confira os dados do recebedor.";
         statusModal.classList.add("erro");
       } else {
-        mostrarToast("Não foi possível copiar. Selecione a chave manualmente.", true);
+        mostrarToast("Não foi possível montar o Pix.", true);
+      }
+      return;
+    }
+
+    const copiou = await copiarTexto(codigo);
+
+    if (!copiou) {
+      const complemento = valorTexto ? ` e informe o valor de ${valorTexto}` : "";
+      if (modal.open) {
+        statusModal.textContent = `Não foi possível copiar automaticamente. Selecione a chave Pix acima${complemento}.`;
+        statusModal.classList.add("erro");
+      } else {
+        mostrarToast(`Não foi possível copiar. Selecione a chave Pix${complemento}.`, true);
       }
       selecionarConteudo(botao.closest(".caixa-pix")?.querySelector(".pix-chave"));
       return;
     }
 
     if (modal.open) {
-      statusModal.textContent = "Chave Pix copiada. Agora pague pelo app do seu banco.";
+      statusModal.textContent = valorTexto
+        ? `Pix copiado. Cole no app do banco; o valor de ${valorTexto} já vai preenchido.`
+        : "Pix copiado. Agora pague pelo app do seu banco.";
       statusModal.classList.remove("erro");
     } else {
-      mostrarToast("Chave Pix copiada!");
+      mostrarToast(valorTexto ? `Pix copiado! Valor de ${valorTexto} já preenchido.` : "Pix copiado! Cole no app do banco.");
     }
 
     botao.classList.add("copiado");
     const texto = botao.querySelector(".botao-texto");
-    if (texto) texto.textContent = "Chave copiada!";
+    if (texto) texto.textContent = "Pix copiado!";
 
     window.clearTimeout(timersCopia.get(botao));
     timersCopia.set(botao, window.setTimeout(() => restaurarBotaoCopia(botao), 2800));
