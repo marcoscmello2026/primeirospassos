@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#323639">
+<meta name="description" content="Prévia do material Pequenos Passos - 40 Atividades. Veja as 5 primeiras páginas e libere o material completo via Pix.">
+<title>PRIMEIROS PASSOS - 40 ATIVIDADES.pdf</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23177a41'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='24' font-weight='700' text-anchor='middle' fill='white'%3EPDF%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --page-width: min(820px, calc(100vw - 32px));
+    --barra: #323639;
+    --barra-borda: #484c51;
+    --fundo: #44474b;
+    --verde: #177a41;
+    --verde-escuro: #0f6536;
+    --verde-claro: #eaf7ef;
+    --tinta: #13233c;
+    --texto-suave: #52606f;
+    --amarelo: #f4c542;
+    --fonte: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    --fonte-titulo: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    --sombra-pagina: 0 1px 2px rgba(0, 0, 0, .35), 0 18px 48px rgba(0, 0, 0, .25);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--fundo);
+    color: var(--tinta);
+    font-family: var(--fonte);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { font: inherit; }
+  button:focus-visible { outline: 3px solid var(--amarelo); outline-offset: 2px; }
+  svg { display: block; flex: none; }
+  img { max-width: 100%; }
+
+  /* Barra superior */
+  .barra-superior {
+    position: relative;
+    z-index: 10;
+    flex: none;
+    min-height: 62px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 18px;
+    background: var(--barra);
+    color: #fff;
+    border-bottom: 1px solid var(--barra-borda);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, .22);
+  }
+  .arquivo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
+  .icone-pdf {
+    width: 38px;
+    height: 38px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: #e5484d;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .14);
+  }
+  .arquivo-texto { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .arquivo-texto h1 {
+    margin: 0;
+    overflow: hidden;
+    color: #f7f8f9;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: .1px;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .arquivo-meta { font-size: 11.5px; color: #b9c0c8; white-space: nowrap; }
+  .ferramentas { flex: none; display: flex; align-items: center; gap: 2px; }
+  .botao-icone {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    transition: background .15s ease;
+  }
+  .botao-icone:hover { background: rgba(255, 255, 255, .11); }
+  .botao-icone:active { background: rgba(255, 255, 255, .18); }
+  .botao-icone:disabled { opacity: .35; cursor: default; }
+  .botao-icone:disabled:hover { background: transparent; }
+  .botao-icone svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .zoom-texto { min-width: 46px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; color: #f4f5f6; }
+  .divisor { width: 1px; height: 24px; margin: 0 6px; background: var(--barra-borda); }
+
+  /* Área do documento */
+  #paginas {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 22px 16px 36px;
+    background:
+      radial-gradient(circle at 50% -10%, rgba(255, 255, 255, .09), transparent 38%),
+      var(--fundo);
+    scrollbar-color: #777c82 #34373b;
+  }
+  #paginas:focus { outline: none; }
+  #paginas::-webkit-scrollbar { width: 14px; height: 14px; }
+  #paginas::-webkit-scrollbar-track { background: #34373b; }
+  #paginas::-webkit-scrollbar-thumb { background: #787d83; border: 3px solid #34373b; border-radius: 999px; }
+  #paginas::-webkit-scrollbar-thumb:hover { background: #93989e; }
+
+  .documento { width: var(--page-width); margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  .pagina {
+    position: relative;
+    width: var(--page-width);
+    flex: none;
+    background: #fff;
+    border-radius: 2px;
+    box-shadow: var(--sombra-pagina);
+  }
+  .pagina:not(.pagina-paywall) { aspect-ratio: 1055 / 1491; overflow: hidden; }
+  .pagina img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+  .pagina-bloqueada { cursor: pointer; }
+  .pagina-bloqueada:not(.pagina-paywall) { transition: box-shadow .18s ease; }
+  .pagina-bloqueada:not(.pagina-paywall):hover {
+    box-shadow: 0 0 0 2px rgba(244, 197, 66, .9), var(--sombra-pagina);
+  }
+  .pagina-bloqueada:not(.pagina-paywall)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: rgba(255, 255, 255, .05);
+  }
+  .selo-bloqueado {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 9px;
+    border-radius: 999px;
+    background: rgba(16, 25, 40, .8);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .24);
+    backdrop-filter: blur(5px);
+  }
+  .selo-bloqueado svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Página 6: cobrança sobre a primeira página bloqueada */
+  .pagina-paywall { min-height: calc(var(--page-width) * 1.41327); overflow: hidden; cursor: default; background: #d9dde3; }
+  .pagina-paywall > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(.9);
+  }
+  .paywall-conteudo {
+    position: relative;
+    z-index: 1;
+    min-height: calc(var(--page-width) * 1.41327);
+    display: grid;
+    place-items: center;
+    padding: clamp(12px, 3.2vw, 32px);
+    background: linear-gradient(180deg, rgba(11, 22, 38, .25), rgba(11, 22, 38, .58));
+  }
+  .cartao-paywall {
+    width: min(100%, 560px);
+    padding: clamp(18px, 3.8vw, 38px);
+    border: 1px solid rgba(255, 255, 255, .85);
+    border-radius: 26px;
+    background: #fff;
+    text-align: center;
+    box-shadow: 0 26px 70px rgba(0, 0, 0, .35);
+  }
+  .selo-cadeado {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 14px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--verde-claro);
+    color: var(--verde);
+    box-shadow: inset 0 0 0 1px #cdebd9;
+  }
+  .selo-cadeado svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .sobrescrito { margin: 0 0 8px; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; line-height: 1.3; text-transform: uppercase; color: var(--verde); }
+  .cartao-paywall h2 {
+    margin: 0 auto 10px;
+    max-width: 450px;
+    font-family: var(--fonte-titulo);
+    font-size: clamp(1.3rem, 3vw, 2.15rem);
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    color: var(--tinta);
+  }
+  .descricao { margin: 0 auto 16px; max-width: 430px; color: var(--texto-suave); font-size: 14px; line-height: 1.55; }
+  .valor { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 7px 13px; border-radius: 999px; background: #fff7df; color: #654800; font-size: 13px; }
+  .valor[hidden] { display: none; }
+  .valor strong { color: #4d3600; }
+  .caixa-pix {
+    width: min(100%, 430px);
+    margin: 0 auto;
+    padding: 16px;
+    border: 1px dashed #c9d3df;
+    border-radius: 18px;
+    background: #f7f9fb;
+    text-align: center;
+  }
+  .pix-rotulo { display: block; margin-bottom: 4px; color: #6b7888; font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+  .pix-chave {
+    display: block;
+    overflow-wrap: anywhere;
+    color: var(--tinta);
+    font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+    font-size: clamp(1rem, 2.1vw, 1.3rem);
+    letter-spacing: .04em;
+    line-height: 1.3;
+    user-select: all;
+  }
+  .botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    transition: background .15s ease, transform .15s ease, box-shadow .15s ease;
+  }
+  .botao svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .botao-primario { background: var(--verde); color: #fff; box-shadow: 0 8px 20px rgba(23, 122, 65, .22); }
+  .botao-primario:hover { background: var(--verde-escuro); transform: translateY(-1px); }
+  .botao-primario:active { transform: translateY(0); }
+  .botao-copiar { width: 100%; min-height: 48px; margin-top: 12px; padding: 12px 18px; font-size: 14.5px; }
+  .botao .icone-ok { display: none; }
+  .botao.copiado { background: #0f5a33; }
+  .botao.copiado .icone-copiar { display: none; }
+  .botao.copiado .icone-ok { display: block; }
+  .dica { margin: 11px 0 0; color: #7b8795; font-size: 11.5px; line-height: 1.45; }
+
+  /* Barra inferior */
+  .barra-inferior {
+    position: relative;
+    z-index: 10;
+    flex: none;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 18px calc(8px + env(safe-area-inset-bottom));
+    background: var(--barra);
+    color: #d9dde2;
+    border-top: 1px solid var(--barra-borda);
+    box-shadow: 0 -2px 12px rgba(0, 0, 0, .18);
+  }
+  .status { min-width: 0; display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+  #contador { color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ponto { width: 3px; height: 3px; flex: none; border-radius: 50%; background: #8c949e; }
+  .status-previa { overflow: hidden; color: #c4cbd4; white-space: nowrap; text-overflow: ellipsis; }
+  .botao-barra { flex: none; min-height: 38px; padding: 9px 16px; font-size: 13px; }
+  .botao-barra svg { width: 16px; height: 16px; }
+
+  /* Modal */
+  .modal {
+    width: min(520px, calc(100vw - 24px));
+    max-width: none;
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 24px;
+    background: transparent;
+    color: var(--tinta);
+    overflow: visible;
+  }
+  .modal::backdrop { background: rgba(8, 13, 22, .72); backdrop-filter: blur(5px); }
+  .modal[open] { animation: aparecer-modal .2s ease-out both; }
+  .modal-conteudo {
+    position: relative;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: clamp(26px, 5vw, 38px);
+    border-radius: 24px;
+    background: #fff;
+    text-align: center;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, .5);
+  }
+  @keyframes aparecer-modal {
+    from { opacity: 0; transform: translateY(14px) scale(.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .fechar {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: #eef2f6;
+    color: #4b5b6e;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+  .fechar:hover { background: #dde5ed; color: var(--tinta); }
+  .fechar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .modal .selo-cadeado { margin-bottom: 14px; }
+  .modal h2 {
+    margin: 0 0 10px;
+    font-family: var(--fonte-titulo);
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    color: var(--tinta);
+  }
+  .modal-descricao { max-width: 410px; margin: 0 auto 18px; color: var(--texto-suave); font-size: 14px; line-height: 1.6; }
+  .modal-descricao strong { color: #1c2b43; }
+  .modal .caixa-pix { max-width: 410px; }
+  .modal-status { min-height: 20px; margin: 12px 0 0; color: var(--verde); font-size: 12.5px; font-weight: 600; line-height: 1.45; }
+  .modal-status.erro { color: #b42318; }
+  .observacao { max-width: 390px; margin: 12px auto 0; color: #7b8795; font-size: 12px; line-height: 1.5; }
+
+  /* Aviso flutuante */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    z-index: 50;
+    max-width: calc(100vw - 32px);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 999px;
+    background: #101828;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, .35);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 16px);
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .toast.visivel { opacity: 1; transform: translate(-50%, 0); }
+  .toast.erro { background: #8f1d14; }
+  .toast svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  @media (max-width: 720px) {
+    .ocultar-mobile { display: none; }
+    .barra-superior { gap: 10px; padding: 9px 12px; }
+    .arquivo { gap: 9px; }
+    .ferramentas .divisor { display: none; }
+  }
+
+  @media (max-width: 560px) {
+    .barra-superior { min-height: 54px; padding: 8px 10px; }
+    .icone-pdf { width: 32px; height: 32px; border-radius: 7px; font-size: 9px; }
+    .arquivo-texto h1 { font-size: 12.5px; }
+    .arquivo-meta { display: none; }
+    .botao-icone { width: 34px; height: 34px; }
+    .botao-icone svg { width: 18px; height: 18px; }
+    .zoom-texto { min-width: 38px; font-size: 12px; }
+    #paginas { padding: 12px 10px 24px; }
+    .documento { gap: 12px; }
+    .barra-inferior { min-height: 52px; gap: 8px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+    .status { font-size: 11.5px; gap: 8px; }
+    .status-previa, .status .ponto { display: none; }
+    .botao-barra { min-height: 36px; padding: 8px 12px; font-size: 12px; }
+    .botao-barra svg { width: 15px; height: 15px; }
+    .paywall-conteudo { padding: 10px; }
+    .cartao-paywall { padding: 18px 15px; border-radius: 20px; }
+    .selo-cadeado { width: 52px; height: 52px; margin-bottom: 10px; }
+    .selo-cadeado svg { width: 23px; height: 23px; }
+    .sobrescrito { font-size: 10px; letter-spacing: 1.2px; margin-bottom: 6px; }
+    .cartao-paywall h2 { font-size: 1.28rem; margin-bottom: 8px; }
+    .descricao { font-size: 12.5px; margin-bottom: 12px; }
+    .caixa-pix { padding: 12px; border-radius: 15px; }
+    .pix-chave { font-size: .98rem; }
+    .botao-copiar { min-height: 44px; margin-top: 10px; padding: 10px 14px; font-size: 13.5px; }
+    .dica { display: none; }
+    .selo-bloqueado { right: 8px; bottom: 8px; padding: 5px 7px; font-size: 10px; }
+  }
+
+  @media (max-width: 380px) {
+    .botao-barra { padding: 8px 10px; }
+    .botao-barra svg { display: none; }
+  }
+
+  @media print {
+    html, body { height: auto; display: block; overflow: visible; background: #fff; }
+    .barra-superior, .barra-inferior, .toast, .modal, .pagina-bloqueada, .selo-bloqueado { display: none !important; }
+    #paginas { overflow: visible; padding: 0; background: #fff; }
+    .documento { display: block; width: 100%; margin: 0; }
+    .pagina { width: 100%; margin: 0; border-radius: 0; box-shadow: none; break-after: page; page-break-after: always; }
+    .pagina:last-child { break-after: auto; page-break-after: auto; }
+    .pagina img { width: 100%; height: auto; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      transition-duration: .001ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="barra-superior">
+  <div class="arquivo">
+    <div class="icone-pdf" aria-hidden="true">PDF</div>
+    <div class="arquivo-texto">
+      <h1 data-titulo-arquivo>PRIMEIROS PASSOS - 40 ATIVIDADES.pdf</h1>
+      <span class="arquivo-meta">PDF <span aria-hidden="true">•</span> <span data-total-paginas>43</span> páginas</span>
+    </div>
+  </div>
+
+  <div class="ferramentas" role="toolbar" aria-label="Ferramentas de visualização">
+    <button type="button" class="botao-icone" id="menos" aria-label="Diminuir zoom" title="Diminuir zoom">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+    </button>
+    <span class="zoom-texto" id="zoomTxt">100%</span>
+    <button type="button" class="botao-icone" id="mais" aria-label="Aumentar zoom" title="Aumentar zoom">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+    </button>
+    <span class="divisor" aria-hidden="true"></span>
+    <button type="button" class="botao-icone ocultar-mobile" id="baixar" aria-label="Baixar material completo" title="Baixar material completo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+    </button>
+    <button type="button" class="botao-icone ocultar-mobile" id="imprimir" aria-label="Imprimir material completo" title="Imprimir material completo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="paginas" tabindex="-1" aria-label="Visualizador do documento">
+  <div class="documento" id="documento"></div>
+</main>
+
+<footer class="barra-inferior">
+  <div class="status">
+    <span id="contador">Página 1 de 43</span>
+    <span class="ponto" aria-hidden="true"></span>
+    <span class="status-previa">Prévia gratuita · <span data-paginas-gratuitas>5</span> páginas</span>
+  </div>
+  <button type="button" class="botao botao-primario botao-barra" id="desbloquear">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+    <span>Desbloquear material</span>
+  </button>
+</footer>
+
+<dialog class="modal" id="modalPagamento" aria-labelledby="modalTitulo" aria-describedby="modalDescricao">
+  <div class="modal-conteudo">
+    <button type="button" class="fechar" id="fecharModal" aria-label="Fechar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12"/><path d="m18 6-12 12"/></svg>
+    </button>
+    <div class="selo-cadeado" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+    </div>
+    <p class="sobrescrito">Acesso ao material completo</p>
+    <h2 id="modalTitulo">Desbloqueie o material completo</h2>
+    <p class="modal-descricao" id="modalDescricao">
+      Você está vendo a prévia gratuita das <strong data-paginas-gratuitas>5</strong> primeiras páginas.
+      Para visualizar o material completo, faça o pagamento via Pix para liberar as
+      <strong data-paginas-restantes>38</strong> páginas restantes.
+    </p>
+    <div class="valor" data-valor hidden>
+      <span>Valor</span>
+      <strong data-valor-texto></strong>
+    </div>
+    <div class="caixa-pix">
+      <span class="pix-rotulo">Chave Pix <span data-tipo-chave>(CNPJ)</span></span>
+      <strong class="pix-chave" data-chave-pix>a5f55a04-f519-44d8-b534-3c122d942c7c</strong>
+      <button type="button" class="botao botao-primario botao-copiar" data-copiar-pix autofocus>
+        <svg class="icone-copiar" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg>
+        <svg class="icone-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+        <span class="botao-texto">Copiar chave Pix</span>
+      </button>
+    </div>
+    <p class="modal-status" id="statusModal" role="status" aria-live="polite"></p>
+    <p class="observacao">Após o pagamento, o material completo será liberado.</p>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+  <span id="toastTexto"></span>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // ===================== EDITE AQUI =====================
+  const CONFIG = {
+    titulo: "PRIMEIROS PASSOS - 40 ATIVIDADES.pdf",
+    totalPaginas: 43,
+    paginasGratuitas: 5,
+    pastaPaginas: "preview",
+    chavePix: "a5f55a04-f519-44d8-b534-3c122d942c7c",
+    tipoChavePix: "Chave Aleatória",
+    valor: "" // Opcional. Ex.: "R$ 19,90". Deixe vazio para não exibir.
+  };
+  // ======================================================
+
+  const $ = (id) => document.getElementById(id);
+  const principal = $("paginas");
+  const modal = $("modalPagamento");
+  const statusModal = $("statusModal");
+  const toast = $("toast");
+  const toastTexto = $("toastTexto");
+  const ZOOM_MIN = 0.5;
+  const ZOOM_MAX = 2;
+  const ZOOM_PASSO = 0.25;
+
+  const timersCopia = new WeakMap();
+  let zoom = 1;
+  let toastTimer = 0;
+  let resizeTimer = 0;
+  let frameContador = 0;
+
+  const ICONES = {
+    cadeado: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+    copiar: '<svg class="icone-copiar" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg>',
+    ok: '<svg class="icone-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>'
+  };
+
+  function escaparHtml(texto) {
+    return String(texto).replace(/[&<>"']/g, (caractere) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[caractere]));
+  }
+
+  function pastaSegura() {
+    return String(CONFIG.pastaPaginas || "").replace(/^\/+|\/+$/g, "");
+  }
+
+  function arquivoPagina(numero) {
+    const nome = `pagina-${String(numero).padStart(2, "0")}.jpg`;
+    return pastaSegura() ? `${pastaSegura()}/${nome}` : nome;
+  }
+
+  function arquivoBloqueado(numero) {
+    const nome = `bloqueada-${String(numero).padStart(2, "0")}.jpg`;
+    return pastaSegura() ? `${pastaSegura()}/${nome}` : nome;
+  }
+
+  function montarPaginas() {
+    const documento = $("documento");
+    const total = Math.max(1, Number(CONFIG.totalPaginas) || 0);
+    const gratuitas = Math.min(total, Math.max(0, Number(CONFIG.paginasGratuitas) || 0));
+    const fragmento = document.createDocumentFragment();
+
+    for (let numero = 1; numero <= total; numero++) {
+      const secao = document.createElement("section");
+      secao.className = "pagina";
+      secao.id = `pagina-${numero}`;
+      secao.dataset.pagina = String(numero);
+
+      if (numero <= gratuitas) {
+        secao.classList.add("pagina-livre");
+        secao.setAttribute("aria-label", `Página ${numero} de ${total}`);
+        secao.innerHTML = `
+          <img src="${escaparHtml(arquivoPagina(numero))}" width="1055" height="1491"
+               alt="Página ${numero} do material"
+               loading="${numero <= 2 ? "eager" : "lazy"}" decoding="async">
+        `;
+      } else if (numero === gratuitas + 1) {
+        secao.classList.add("pagina-bloqueada", "pagina-paywall");
+        secao.setAttribute("aria-label", `Página ${numero} de ${total} — acesso bloqueado`);
+        secao.innerHTML = `
+          <img src="${escaparHtml(arquivoBloqueado(numero))}" width="1055" height="1491"
+               alt="" aria-hidden="true" loading="eager" decoding="async">
+          <div class="paywall-conteudo">
+            <div class="cartao-paywall">
+              <div class="selo-cadeado" aria-hidden="true">${ICONES.cadeado}</div>
+              <p class="sobrescrito">Prévia gratuita</p>
+              <h2>Você viu <span data-paginas-gratuitas>${gratuitas}</span> de <span data-total-paginas>${total}</span> páginas</h2>
+              <p class="descricao">Para visualizar o material completo, faça o pagamento via Pix.</p>
+              <div class="valor" data-valor hidden>
+                <span>Valor</span>
+                <strong data-valor-texto></strong>
+              </div>
+              <div class="caixa-pix">
+                <span class="pix-rotulo">Chave Pix <span data-tipo-chave>(${escaparHtml(CONFIG.tipoChavePix)})</span></span>
+                <strong class="pix-chave" data-chave-pix>${escaparHtml(CONFIG.chavePix)}</strong>
+                <button type="button" class="botao botao-primario botao-copiar" data-copiar-pix>
+                  ${ICONES.copiar}
+                  ${ICONES.ok}
+                  <span class="botao-texto">Copiar chave Pix</span>
+                </button>
+              </div>
+              <p class="dica">Use esta chave no app do seu banco.</p>
+            </div>
+          </div>
+        `;
+      } else {
+        secao.classList.add("pagina-bloqueada");
+        secao.setAttribute("aria-hidden", "true");
+        secao.title = "Conteúdo bloqueado — clique para liberar o material completo";
+        secao.innerHTML = `
+          <img src="${escaparHtml(arquivoBloqueado(numero))}" width="1055" height="1491"
+               alt="" loading="lazy" decoding="async">
+          <span class="selo-bloqueado" aria-hidden="true">${ICONES.cadeado} Bloqueada</span>
+        `;
+      }
+
+      fragmento.appendChild(secao);
+    }
+
+    documento.replaceChildren(fragmento);
+  }
+
+  function preencherTextos() {
+    document.title = CONFIG.titulo;
+    document.querySelectorAll("[data-titulo-arquivo]").forEach((elemento) => {
+      elemento.textContent = CONFIG.titulo;
+    });
+    document.querySelectorAll("[data-total-paginas]").forEach((elemento) => {
+      elemento.textContent = CONFIG.totalPaginas;
+    });
+    document.querySelectorAll("[data-paginas-gratuitas]").forEach((elemento) => {
+      elemento.textContent = CONFIG.paginasGratuitas;
+    });
+    document.querySelectorAll("[data-paginas-restantes]").forEach((elemento) => {
+      elemento.textContent = Math.max(0, CONFIG.totalPaginas - CONFIG.paginasGratuitas);
+    });
+    document.querySelectorAll("[data-chave-pix]").forEach((elemento) => {
+      elemento.textContent = CONFIG.chavePix;
+    });
+    document.querySelectorAll("[data-tipo-chave]").forEach((elemento) => {
+      elemento.textContent = `(${CONFIG.tipoChavePix})`;
+    });
+
+    if (String(CONFIG.valor || "").trim()) {
+      document.querySelectorAll("[data-valor]").forEach((elemento) => {
+        elemento.hidden = false;
+      });
+      document.querySelectorAll("[data-valor-texto]").forEach((elemento) => {
+        elemento.textContent = CONFIG.valor;
+      });
+    }
+  }
+
+  function larguraBase() {
+    return Math.max(220, Math.min(820, principal.clientWidth - 32));
+  }
+
+  function capturarPosicao() {
+    const maximo = principal.scrollHeight - principal.clientHeight;
+    return maximo > 0 ? principal.scrollTop / maximo : 0;
+  }
+
+  function restaurarPosicao(proporcao) {
+    const maximo = principal.scrollHeight - principal.clientHeight;
+    if (maximo > 0) principal.scrollTop = proporcao * maximo;
+  }
+
+  function atualizarBotoesZoom() {
+    $("menos").disabled = zoom <= ZOOM_MIN + 0.001;
+    $("mais").disabled = zoom >= ZOOM_MAX - 0.001;
+  }
+
+  function aplicarZoom(manterPosicao = true, posicaoCapturada = null) {
+    const posicao = posicaoCapturada === null ? capturarPosicao() : posicaoCapturada;
+    const largura = larguraBase() * zoom;
+
+    document.documentElement.style.setProperty("--page-width", `${Math.round(largura)}px`);
+    $("zoomTxt").textContent = `${Math.round(zoom * 100)}%`;
+    atualizarBotoesZoom();
+
+    if (manterPosicao) {
+      requestAnimationFrame(() => {
+        restaurarPosicao(posicao);
+        atualizarContador();
+      });
+    }
+  }
+
+  function mudarZoom(delta) {
+    const novoZoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoom + delta));
+    if (novoZoom === zoom) return;
+    const posicao = capturarPosicao();
+    zoom = novoZoom;
+    aplicarZoom(true, posicao);
+  }
+
+  function atualizarContador() {
+    const referencia = principal.getBoundingClientRect().top + principal.clientHeight * 0.35;
+    let atual = 1;
+    const paginas = principal.querySelectorAll(".pagina");
+
+    for (const pagina of paginas) {
+      if (pagina.getBoundingClientRect().top <= referencia) {
+        atual = Number(pagina.dataset.pagina) || atual;
+      } else {
+        break;
+      }
+    }
+
+    const texto = `Página ${atual} de ${CONFIG.totalPaginas}`;
+    const contador = $("contador");
+    if (contador.textContent !== texto) contador.textContent = texto;
+  }
+
+  function agendarContador() {
+    if (frameContador) return;
+    frameContador = requestAnimationFrame(() => {
+      frameContador = 0;
+      atualizarContador();
+    });
+  }
+
+  async function copiarTexto(texto) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(texto);
+        return true;
+      } catch (_) {
+        // Tenta o método alternativo abaixo.
+      }
+    }
+
+    const focoAnterior = document.activeElement;
+    const area = document.createElement("textarea");
+    const hospedeiro = document.querySelector("dialog[open]") || document.body;
+
+    area.value = texto;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.top = "0";
+    area.style.left = "-9999px";
+    area.style.opacity = "0";
+    hospedeiro.appendChild(area);
+
+    area.focus({ preventScroll: true });
+    area.select();
+    area.setSelectionRange(0, area.value.length);
+
+    let copiou = false;
+    try {
+      copiou = document.execCommand("copy");
+    } catch (_) {
+      copiou = false;
+    }
+
+    area.remove();
+
+    if (focoAnterior && typeof focoAnterior.focus === "function") {
+      focoAnterior.focus({ preventScroll: true });
+    }
+
+    return copiou;
+  }
+
+  function selecionarConteudo(elemento) {
+    if (!elemento || !window.getSelection) return;
+    const selecao = window.getSelection();
+    const faixa = document.createRange();
+    faixa.selectNodeContents(elemento);
+    selecao.removeAllRanges();
+    selecao.addRange(faixa);
+  }
+
+  function mostrarToast(mensagem, erro = false) {
+    toastTexto.textContent = mensagem;
+    toast.classList.toggle("erro", erro);
+    toast.classList.add("visivel");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      toast.classList.remove("visivel");
+    }, 2800);
+  }
+
+  function restaurarBotaoCopia(botao) {
+    const texto = botao.querySelector(".botao-texto");
+    botao.classList.remove("copiado");
+    if (texto) texto.textContent = "Copiar chave Pix";
+  }
+
+  async function copiarPix(botao) {
+    const copiou = await copiarTexto(String(CONFIG.chavePix));
+
+    if (!copiou) {
+      if (modal.open) {
+        statusModal.textContent = "Não foi possível copiar automaticamente. Selecione a chave acima e copie manualmente.";
+        statusModal.classList.add("erro");
+      } else {
+        mostrarToast("Não foi possível copiar. Selecione a chave manualmente.", true);
+      }
+      selecionarConteudo(botao.closest(".caixa-pix")?.querySelector(".pix-chave"));
+      return;
+    }
+
+    if (modal.open) {
+      statusModal.textContent = "Chave Pix copiada. Agora pague pelo app do seu banco.";
+      statusModal.classList.remove("erro");
+    } else {
+      mostrarToast("Chave Pix copiada!");
+    }
+
+    botao.classList.add("copiado");
+    const texto = botao.querySelector(".botao-texto");
+    if (texto) texto.textContent = "Chave copiada!";
+
+    window.clearTimeout(timersCopia.get(botao));
+    timersCopia.set(botao, window.setTimeout(() => restaurarBotaoCopia(botao), 2800));
+  }
+
+  function abrirModal() {
+    if (modal.open) return;
+
+    if (typeof modal.showModal === "function") {
+      modal.showModal();
+    } else {
+      modal.setAttribute("open", "");
+    }
+  }
+
+  function fecharModal() {
+    if (typeof modal.close === "function") {
+      modal.close();
+    } else {
+      modal.removeAttribute("open");
+    }
+  }
+
+  function rolarParaHash() {
+    if (!location.hash) return;
+    let id;
+    try {
+      id = decodeURIComponent(location.hash.slice(1));
+    } catch (_) {
+      return;
+    }
+
+    const alvo = document.getElementById(id);
+    if (!alvo) return;
+
+    requestAnimationFrame(() => {
+      alvo.scrollIntoView({ block: "start" });
+      atualizarContador();
+    });
+  }
+
+  function iniciarEventos() {
+    $("mais").addEventListener("click", () => mudarZoom(ZOOM_PASSO));
+    $("menos").addEventListener("click", () => mudarZoom(-ZOOM_PASSO));
+    $("desbloquear").addEventListener("click", abrirModal);
+    $("baixar").addEventListener("click", abrirModal);
+    $("imprimir").addEventListener("click", abrirModal);
+    $("fecharModal").addEventListener("click", fecharModal);
+
+    principal.addEventListener("scroll", agendarContador, { passive: true });
+
+    // Clique em qualquer página bloqueada (exceto a própria página 6,
+    // que já mostra o botão de copiar) abre as instruções de pagamento.
+    principal.addEventListener("click", (evento) => {
+      const bloqueada = evento.target.closest(".pagina-bloqueada:not(.pagina-paywall)");
+      if (bloqueada) abrirModal();
+    });
+
+    document.addEventListener("click", (evento) => {
+      const botao = evento.target.closest("[data-copiar-pix]");
+      if (!botao) return;
+      evento.preventDefault();
+      copiarPix(botao);
+    });
+
+    modal.addEventListener("click", (evento) => {
+      if (evento.target === modal) fecharModal();
+    });
+
+    modal.addEventListener("close", () => {
+      statusModal.textContent = "";
+      statusModal.classList.remove("erro");
+    });
+
+    document.addEventListener("keydown", (evento) => {
+      const tecla = evento.key.toLowerCase();
+
+      if ((evento.ctrlKey || evento.metaKey) && !evento.shiftKey && (tecla === "s" || tecla === "p")) {
+        evento.preventDefault();
+        abrirModal();
+        return;
+      }
+
+      if (modal.open) return;
+
+      if (tecla === "+" || tecla === "=") {
+        evento.preventDefault();
+        mudarZoom(ZOOM_PASSO);
+      } else if (tecla === "-" || tecla === "_") {
+        evento.preventDefault();
+        mudarZoom(-ZOOM_PASSO);
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => aplicarZoom(true), 120);
+    });
+
+    window.addEventListener("hashchange", rolarParaHash);
+    document.addEventListener("dragstart", (evento) => {
+      if (evento.target.closest(".pagina img")) evento.preventDefault();
+    });
+  }
+
+  montarPaginas();
+  preencherTextos();
+  iniciarEventos();
+  aplicarZoom(false);
+  atualizarContador();
+  rolarParaHash();
+})();
+</script>
+</body>
+</html>
